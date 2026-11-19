@@ -11458,7 +11458,10 @@ function _rechnerRenderContent() {
     // separat erworben. 15.000 € hart kodiert (Henrys Verkaufspreis; die Airtable-
     // Preisschilder der 32 Records stehen abweichend auf 10.000 und sind hier bewusst
     // NICHT die Quelle).
-    (istSpechtweg ? sektion('Stellplatz-Option', [
+    // 19.11.2026 (Henry, WE 305 Wiegel): Hat die Einheit bereits einen fest verknüpften Stellplatz
+    // mit Kaufpreis (c.stpKp > 0), ist er Pflichtbestandteil und steht oben im Kaufpreis-Block —
+    // dann keine zusätzliche „optional dazukaufen“-Box mehr anzeigen.
+    ((istSpechtweg && !(c.stpKp > 0)) ? sektion('Stellplatz-Option', [
       '<div class="rc-row"><label class="l" style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input id="rc-stpOption" type="checkbox" ' + (state._rechnerInputs.stpOption ? 'checked' : '') + ' onchange="window._rechnerStpOptionToggle(this)" style="width:14px;height:14px;">Stellplatz für 15.000 € dazukaufen (optional)</label><div class="v">15.000 €</div></div>',
       '<div id="rc-stp-detail" style="display:' + (state._rechnerInputs.stpOption ? 'block' : 'none') + ';">' +
         zeile('Gesamtinvestition inkl. Stellplatz', fE(c.gesamtInvest + 15000), { sum: true }) +
