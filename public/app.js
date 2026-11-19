@@ -10945,6 +10945,16 @@ function renderExternStart() {
       <!-- 23.10.2026 (Henry): Block „Keine Exklusivität“ (Parallelvertrieb, wer zuerst reserviert) auf Henrys
            Ansage entfernt. Exklusiv-Kontingente laufen weiter über die Stammdaten (EXTERN_EXKLUSIV). -->
 
+      <!-- 19.11.2026 (Henry): Hinweis „Keine Online-Vermarktung“ — Einheiten dürfen nicht online
+           (Portale, Social Media, Instagram-Story) gehen, nur Bestandskunden oder nach Absprache;
+           sonst werden die Einheiten entzogen. -->
+      <div class="card" style="margin-bottom:16px;border-left:3px solid #C0392B;">
+        <div class="card-title">Wichtig: keine Online-Vermarktung ohne Absprache</div>
+        <p style="margin:0 0 10px;line-height:1.55;" class="text-small">Die Einheiten in deinem Zugang dürfen <strong>nicht online gehen</strong>: keine Immobilienportale, keine Website, keine Social-Media-Beiträge und keine Instagram-Story, auch nicht anonymisiert.</p>
+        <p style="margin:0 0 10px;line-height:1.55;" class="text-small">Biete die Wohnungen bitte nur deinen <strong>Bestandskunden</strong> direkt an. Alles andere vorher mit Henry absprechen.</p>
+        <p style="margin:0;line-height:1.55;" class="text-small">Fällt eine Online-Vermarktung auf, werden die betroffenen Einheiten <strong>sofort entzogen</strong>.</p>
+      </div>
+
       <!-- 16.07.2026 (Henry): Ablauf & Nachbetreuung für externe Partner — der
            B&B-Standard vom Reservieren bis nach dem Notartermin. Reihenfolge = Deal-Lifecycle. -->
       <div class="card" style="margin-bottom:16px;">
