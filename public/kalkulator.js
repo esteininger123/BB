@@ -821,9 +821,17 @@ function recalc(i) {
   // kein echtes Mietsteigerungs-Datum gepflegt ist, darf die erste Steigerung frühestens
   // am Ende von Phase 1 greifen — konsistent zur Story, Subvention fließt voll.
   // Bei gepflegtem Datum bleibt M1 unangetastet (echtes Datum hat Vorrang).
-  if (!i.letzteMietsteigerung && Array.isArray(i.subventionPhasen) && i.subventionPhasen.length > 0) {
+  // 27.11.2026 (Henry/Laurin, Meckesheim 8 + 12): Die Backend-Phasen sind die Wahrheit — AUCH bei
+  // gepflegtem Datum. Das Backend rechnet Phase 1 bereits aus dem Stammdaten-Datum (36 − Monate seit
+  // Erhöhung) bzw. aus der Mietbindung („1. Erhöhung erst nach N Monaten", WE 12: 72 Mo). Der
+  // Kunden-Kalkulator nahm bisher das Mietvertrags-Datum (WE 8: 11/2022, WE 12: 07/1996) → M1 = 1,
+  // Mieter-Miete sprang in Monat 1 um 20 %, die Subvention schrumpfte auf 4.657 statt 13.195 € (WE 8)
+  // bzw. 3.715 statt 17.338 € (WE 12) — Einfacher Rechner und Kunden-Kalkulator widersprachen sich.
+  // Jetzt: erste Mieterhöhung frühestens NACH Phase 1 (Phase 1 = Monat 1 bis N, Sprung in Monat N+1 —
+  // exakt wie die Backend-Story „Phase 2 (Monat 37–72, nach 1. Mieterhöhung)"), Folgesprünge im 36er-Takt.
+  if (Array.isArray(i.subventionPhasen) && i.subventionPhasen.length > 0) {
     const phase1Monate = (i.subventionPhasen[0] && i.subventionPhasen[0].monate) || 0;
-    if (phase1Monate > 0) M1 = Math.max(M1, phase1Monate);
+    if (phase1Monate > 0) M1 = Math.max(M1, phase1Monate + 1);
   }
   // Staffel = Neuvermietung (Edgar 03.06.2026): Die Staffel-Uhr startet mit dem NEUEN Mietvertrag,
   // nicht mit dem alten "Monate seit Erhöhung"-Feld (das beschreibt einen Bestandsmieter und ist bei

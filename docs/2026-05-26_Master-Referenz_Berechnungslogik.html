@@ -1534,6 +1534,12 @@ Schritt 4: Zinsen + Tilgung Jahr 1 (CUMIPMT/CUMPRINC Monate 1-12)
 
 Schritt 5: Mieten J1 (gemittelt über 12 Mo, Phase 1 läuft ganz)
   kaltmieteJ1 = 588 (konstant, Sprung-Modus, M1=36)
+  [27.11.2026] M1-Regel: liegen Backend-Subventionsphasen vor, gilt M1 = max(36 − Monate seit
+  Erhöhung, Phase-1-Monate + 1) — AUCH bei gepflegtem Datum. Der 1. Mieter-Sprung kommt also
+  frühestens im Monat nach Phase 1 (Backend-Story „Phase 2 ab Monat 37“), bei Mietbindung
+  (Stammdaten „1. Erhöhung erst nach N Monaten“, z. B. Meckesheim WE 12 = 72) erst in Monat 73.
+  Vorher sprang die Mieter-Miete bei altem Datum (WE 8: 11/2022, WE 12: 07/1996) in Monat 1,
+  die Subvention schrumpfte auf 4.657 statt 13.195 € (WE 8) bzw. 3.715 statt 17.338 € (WE 12).
   stellplatzJ1 = 40 × (1,03)^0 = 40
   subvJ1 = 257,64 (Phase 1 läuft volle 12 Mo)
   → mieteJahr = (588 + 40 + 257,64) × 12 = 885,64 × 12 = 10.628 €
