@@ -343,6 +343,9 @@ const KALK_STAMMDATEN_FIELDS = {
   // abgeschnitten. Leer = Standard (72 bzw. 108 Mo). Beispiel: Spechtweg 332 = 48
   // ("4 Jahre Indexmiete"). Input-Feld, keine Schreib-Richtung im Backend.
   SUBV_MAX_MONATE:       'fldm1wGeDspZ307wr',
+  // 27.11.2026 (Henry/Meckesheim WE 12): Mietbindung. Monate ab heute ohne Erhöhung → Phase 1 der Auto-Subvention
+  // dauert so lange (z. B. 72), danach normale 36er-Stufen. Leer = Logik aus letzter Mietsteigerung.
+  MIETBINDUNG_MONATE:    'fld71sAZgZIvhdDyN',
   // 2026-08-16 (Henry/Spechtweg): Percent. Prognose der jährlichen Indexanpassung
   // für die Index-Subventions-Treppe. Leer = Standard 2,0 %. Beispiel: 332 = 3 %.
   INDEX_PROGNOSE_PCT:    'fldToFCbpjPqPZ089',

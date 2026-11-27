@@ -432,6 +432,8 @@ function kalkStammRecordToApi(rec) {
     langeSubvention:       !!f[KALK_STAMMDATEN_FIELDS.LANGE_SUBVENTION],
     // 2026-08-16 (Henry/Spechtweg): Laufzeit-Deckel für die Auto-Subvention in Monaten.
     subvMaxMonate:         num(f[KALK_STAMMDATEN_FIELDS.SUBV_MAX_MONATE]),
+    // 27.11.2026 (Henry/Meckesheim WE 12): Mietbindung — 1. Erhöhung erst nach N Monaten.
+    mietbindungMonate:     num(f[KALK_STAMMDATEN_FIELDS.MIETBINDUNG_MONATE]),
     // 2026-08-16 (Henry/Spechtweg): Prognose Indexanpassung p.a. (leer = 2,0 %).
     indexPrognosePa:       num(f[KALK_STAMMDATEN_FIELDS.INDEX_PROGNOSE_PCT]),
     // 06.07.2026 (Henry) — WE für externe Vertriebler freigegeben (Opt-in).
@@ -867,7 +869,16 @@ function computeAutoSubvention(kalkApi, vermietung, weQm) {
   const langeSubvention = !!kalkApi.langeSubvention;
   const maxStufen = langeSubvention ? 3 : 2;
 
-  const p1Monate = monateSeit !== null ? Math.max(0, 36 - monateSeit) : 36;
+  // 27.11.2026 (Henry/Meckesheim WE 12): Mietbindung — die Miete darf N Monate ab heute nicht erhöht
+  // werden. Phase 1 dauert dann genau N Monate (Käufer-Einnahme konstant), danach normale 36er-Stufen.
+  // Eine Tag-1-Erhöhung oder „überfällig" gibt es in dem Fall nicht.
+  const mietbindungMonate = kalkApi.mietbindungMonate > 0 ? Math.round(kalkApi.mietbindungMonate) : 0;
+  if (mietbindungMonate > 0) {
+    tag1Erhoehung = false; tag1Anhebung = 0; tag1Quelle = null; mbv = mbvRaw;
+    erhoehungUeberfaellig = false;
+  }
+
+  const p1Monate = mietbindungMonate > 0 ? mietbindungMonate : (monateSeit !== null ? Math.max(0, 36 - monateSeit) : 36);
   // Phase-Laufzeiten: Phase 1 = (36 − Mo seit letzter Erhöhung), Phasen 2..N = 36 Mo.
   const phasenMonate = [p1Monate];
   for (let k = 2; k <= maxStufen; k++) phasenMonate.push(36);
@@ -971,7 +982,8 @@ function computeAutoSubvention(kalkApi, vermietung, weQm) {
   // damit grosse WEs (z.B. WE10) ihre volle Subv-Story bekommen; MbV×18 als Obergrenze
   // für WEs mit hoher Miete + kleiner Fläche. Edgar-Bestätigung 22.05.2026.
   // 2026-06-28: Lange Subvention (9 J) → Cap 1,5× (max. 50 % mehr Phasen → bewusst mehr Spend).
-  const cap = langeSubvention
+  // 27.11.2026: Bei Mietbindung über 36 Monate läuft die Subvention entsprechend länger → Cap wie „lange Subvention".
+  const cap = (langeSubvention || mietbindungMonate > 36)
     ? Math.max(7500, (weQm || 0) * 300, mbvRaw * 27)
     : Math.max(5000, (weQm || 0) * 200, mbvRaw * 18);
   let capGreift = false;
