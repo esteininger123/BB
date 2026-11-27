@@ -325,7 +325,9 @@ module.exports = async (req, res) => {
       };
     });
     // 30.10.2026 (Henry/Peterhof WE 6): Beurkundete Einheiten nur mit Aktiv-Stammdaten in der Liste.
-    audit = audit.filter(row => row.status !== WE_STATUS_BEURKUNDET
+    // 27.11.2026 (Henry/Meckesheim WE 10): Bugfix, der Status liegt unter row.we.status (row.status war immer
+    // undefined, dadurch blieben ALLE beurkundeten Einheiten sichtbar).
+    audit = audit.filter(row => (row.we && row.we.status) !== WE_STATUS_BEURKUNDET
       || (row.stammdaten && row.stammdaten.status === KALK_STATUS_AKTIV));
 
     // Iter-3 H6 (21.05.2026): Browser-Cache 60s. Der Endpoint lädt ~14k Records
@@ -396,6 +398,11 @@ module.exports = async (req, res) => {
       // 23.10.2026 (Henry/Kitzingen): „Nur externer Vertrieb" → interne Vertriebler sehen die
       // Einheit nicht; Admins sehen sie weiter (WE-Liste zeigt die Pille „Nur externer Vertrieb").
       if (session.rolle !== 'Admin') audit = audit.filter(row => !(row.stammdaten && row.stammdaten.nurExtern));
+      // 27.11.2026 (Henry/Laurin Zimmerer): „Nur Objekte" / „Nur Einheiten" auch für interne Vertriebler.
+      if (session.rolle !== 'Admin') {
+        await ladeExternProfil(session);
+        audit = audit.filter(row => externDarfObjekt(row._weFelder, session, row.we && row.we.id));
+      }
       const exklIds = audit.flatMap(row => (row.stammdaten && row.stammdaten.externExklusiv) || []);
       if (exklIds.length > 0) {
         const namen = await ladeVertrieblerNamen(exklIds);

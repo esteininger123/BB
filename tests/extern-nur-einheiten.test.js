@@ -39,7 +39,16 @@ test('Andere Externe (Armbruster: nur Kitzingen, kein Einheiten-Filter) sehen WE
   assert.strictEqual(externDarfObjekt(we(SPECHT), s, 'recWE305'), false);
 });
 
-test('Ohne beide Filter: alles erlaubt; Interne nie gefiltert', () => {
+test('Ohne beide Filter: alles erlaubt; Admins nie gefiltert', () => {
   assert.strictEqual(externDarfObjekt(we(SPECHT), { rolle: 'Extern', vertrieblerId: 'recX' }, 'recWE305'), true);
-  assert.strictEqual(externDarfObjekt(we(SPECHT), { rolle: 'Vertriebler', nurEinheiten: [WE3], nurObjekte: [KITZ4] }, 'recWE305'), true);
+  assert.strictEqual(externDarfObjekt(we(SPECHT), { rolle: 'Vertriebler', vertrieblerId: 'recL' }, 'recWE305'), true);
+  assert.strictEqual(externDarfObjekt(we(SPECHT), { rolle: 'Admin', nurEinheiten: [WE3], nurObjekte: [KITZ4] }, 'recWE305'), true);
+});
+
+// 27.11.2026 (Henry/Laurin Zimmerer): „Nur Einheiten" gilt auch für interne Vertriebler (nur Meckesheim 5/8/11/12).
+test('Interner Vertriebler mit Nur Einheiten: nur diese Einheiten', () => {
+  const s = { rolle: 'Vertriebler', vertrieblerId: 'recL', nurObjekte: [], nurEinheiten: [WE3, WEA3] };
+  assert.strictEqual(externDarfObjekt(we(KITZ4), s, WE3), true);
+  assert.strictEqual(externDarfObjekt(we(SPECHT), s, 'recWE305'), false);
+  assert.strictEqual(externDarfObjekt(we(KITZ4), s, undefined), false);
 });

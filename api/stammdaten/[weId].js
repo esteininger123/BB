@@ -1236,6 +1236,13 @@ async function buildWeDetail({ weId, weIdRaw, variante, session, pre }) {
     // (siehe unten externPreis(..., sonder)); das Flag geht als externSonder an die UI.
     kalkApi._sonderKandidat = kalkApi.externExklusiv.includes(session.vertrieblerId);
     delete kalkApi.externExklusiv;
+  } else if (session.rolle !== 'Admin') {
+    // 27.11.2026 (Henry/Laurin Zimmerer): „Nur Objekte" / „Nur Einheiten" auch für interne Vertriebler,
+    // auch per Deep-Link/Direktaufruf.
+    await ladeExternProfil(session);
+    if (!externDarfObjekt(weResp.fields, session, weResp.id)) {
+      return { status: 404, body: { error: 'Diese Einheit ist für Ihren Zugang nicht freigegeben.' } };
+    }
   }
 
   const statusVomLookup = resolveVermietungsstatusFromLookup(kalkApi && kalkApi.weVermietungsstatusRaw);

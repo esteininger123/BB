@@ -228,7 +228,20 @@ function externDarfSehen(stammFields, session) {
 // Frischt session.nurExklusiv aus dem Kalk-Vertriebler-Record auf (nur Rolle Extern). Bei Airtable-
 // Fehler bleibt der Wert aus dem JWT stehen. Gibt die Session zurück (mutiert in place).
 async function ladeExternProfil(session) {
-  if (!isExtern(session) || !session.vertrieblerId) return session;
+  if (!session || !session.vertrieblerId) return session;
+  if (!isExtern(session)) {
+    // 27.11.2026 (Henry/Laurin Zimmerer): „Nur Objekte" / „Nur Einheiten" gelten auch für INTERNE Vertriebler
+    // (Rolle Vertriebler, nicht Admin). Leer = wie bisher alles. Sonst nur diese Objekte/Einheiten.
+    if (session.rolle === 'Admin') return session;
+    try {
+      const rec = await airtable('get', TABLES.VERTRIEBLER, { recordId: session.vertrieblerId });
+      if (rec && rec.fields) {
+        session.nurObjekte = dedupe(linkIds(rec.fields[VERTRIEBLER_FIELDS.NUR_OBJEKTE]));
+        session.nurEinheiten = dedupe(linkIds(rec.fields[VERTRIEBLER_FIELDS.NUR_EINHEITEN]));
+      }
+    } catch (e) { /* ohne Airtable: kein Filter */ }
+    return session;
+  }
   try {
     const rec = await airtable('get', TABLES.VERTRIEBLER, { recordId: session.vertrieblerId });
     if (rec && rec.fields) {
@@ -248,8 +261,9 @@ async function ladeExternProfil(session) {
 // 11.11.2026 (Henry/Christoph Zinnbauer): plus Einheiten-Filter („Nur Einheiten", session.nurEinheiten, WE-Record-IDs).
 // Gesetzt → nur diese WEs; ohne übergebene weId kann nicht geprüft werden → gesperrt (sicherer Fall). Beide Filter
 // schränken nur den EIGENEN Blick ein — andere Externe sehen die Einheiten weiterhin (anders als „Extern exklusiv für").
+// 27.11.2026 (Henry/Laurin): gilt auch für interne Vertriebler, Admins sehen immer alles.
 function externDarfObjekt(weFields, session, weId) {
-  if (!isExtern(session)) return true;
+  if (!session || session.rolle === 'Admin') return true;
   const nur = (session && session.nurObjekte) || [];
   if (nur.length > 0 && !linkIds((weFields || {})[WE_FIELDS.PROJEKT]).some(id => nur.includes(id))) return false;
   const nurWe = (session && session.nurEinheiten) || [];
